@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerenciador de Entregas</title>
+<style>
+:root{--bg:#0b0b12;--side:#0f0f18;--card:#14141f;--card2:#1a1a28;--line:#25253a;--text:#ecebf7;--muted:#8b8ba7;--acc:#a58cf7;--acc2:#7c5cf0;--ok:#3ddc97;--warn:#f5b453;--bad:#ff6b8a;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.brand{font-weight:700;font-size:18px;margin-bottom:22px;display:flex;gap:10px;align-items:center}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:11px 12px;border-radius:12px;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-family:inherit}
+.nav button.on,.nav button:hover{background:var(--card2);color:var(--text)}
+.badge{background:#2a2250;color:var(--acc);border-radius:999px;padding:2px 9px;font-size:12px}
+main{padding:28px 32px;overflow:auto;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}
+h2{font-size:16px;margin:0 0 12px}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.danger{background:transparent;border:1px solid #4a2030;color:var(--bad)}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.cols{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.cashbox{border-color:#4a3d1e;background:linear-gradient(180deg,#1d1808,var(--card))}
+.kpi .l{color:var(--muted);font-size:13px}
+.kpi .v{font-size:26px;font-weight:700;margin-top:6px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.muted{color:var(--muted);font-size:13px}
+.money{font-variant-numeric:tabular-nums}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.pill.pend{color:var(--warn);background:#33280f}
+.pill.rota{color:var(--acc);background:#2a2250}
+.pill.ok{color:var(--ok);background:#0f2e22}
+.pill.bad{color:var(--bad);background:#3a1622}
+.pill.cash{color:#ffd27a;background:#352a12}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.chip.on{color:var(--text);border-color:var(--acc)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em;background:var(--card2)}
+tr:last-child td{border-bottom:0}
+input,select{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;width:100%;min-width:0}
+select{width:auto}
+label select{width:100%}
+.bar{height:6px;border-radius:9px;background:var(--card2);overflow:hidden;margin-top:8px}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--warn),#ffd27a)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;padding:16px;z-index:10}
+.modal.open{display:grid}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(540px,100%);max-height:90vh;overflow:auto}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted);display:grid;gap:6px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.empty{color:var(--muted);text-align:center;padding:30px}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{flex-direction:row;align-items:center;overflow:auto;position:sticky;top:0;z-index:5;padding:12px}
+  .brand{margin:0 8px 0 0}
+  .nav{flex-direction:row;gap:6px}
+  .nav button{width:auto;white-space:nowrap}
+  main{padding:18px 16px}
+  .form{grid-template-columns:1fr}
+  h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">E</div><div>Entregas<div class="muted" style="font-weight:400">Controle de pedidos</div></div></div>
+    <nav class="nav">
+      <button data-view="painel">Painel</button>
+      <button data-view="pedidos">Pedidos <span class="badge" id="badgePedidos">0</span></button>
+      <button data-view="entregadores">Entregadores</button>
+      <button data-view="caixa">Caixa e acertos</button>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <div><h1 id="titulo"></h1><div class="muted" id="subtitulo"></div></div>
+      <button class="btn" data-act="novo">+ Novo pedido</button>
+    </header>
+    <section id="conteudo"></section>
+  </main>
+</div>
+
+<div class="modal" id="modal">
+  <form class="sheet" id="formPedido">
+    <h2 style="font-size:20px">Novo pedido</h2>
+    <div class="form">
+      <label>Cliente<input name="cliente" required></label>
+      <label>Telefone<input name="telefone"></label>
+      <label class="full">Endereço<input name="endereco" required></label>
+      <label class="full">Itens<input name="itens" required></label>
+      <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required></label>
+      <label>Pagamento
+        <select name="pagamento">
+          <option value="dinheiro">Dinheiro</option>
+          <option value="pix">Pix</option>
+          <option value="cartao">Cartão</option>
+        </select>
+      </label>
+      <label>Troco para (R$)<input name="trocoPara" type="number" step="0.01" min="0"></label>
+      <label>Entregador<select name="entregador" id="selEntregador"></select></label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-act="fechar">Cancelar</button>
+      <button class="btn" type="submit">Salvar pedido</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const KEY = 'gerenciador-entregas-v1';
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => Number(v || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const hora = iso => new Date(iso).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+const sum = (arr, f) => arr.reduce((t, x) => t + Number(f(x) || 0), 0);
+const PAG = {dinheiro: 'Dinheiro', pix: 'Pix', cartao: 'Cartão'};
+const PAG_CLASS = {dinheiro: 'cash', pix: 'ok', cartao: 'rota'};
+const FILTROS = {todos: 'Todos', pendentes: 'Pendentes', rota: 'Em rota', entregues: 'Entregues', acertar: 'Dinheiro a acertar', cancelados: 'Cancelados'};
+const TITULOS = {
+  painel: ['Painel', 'Visão geral das entregas e do dinheiro com os motoboys'],
+  pedidos: ['Pedidos', 'Gerencie entregas e status'],
+  entregadores: ['Entregadores', 'Cadastre os motoboys'],
+  caixa: ['Caixa e acertos', 'Controle do dinheiro recebido nas entregas']
+};
+let view = 'painel', filtro = 'todos';
+
+/* ---------- dados ---------- */
+function seed() {
+  const c1 = {id: uid(), nome: 'Carlos Silva'}, c2 = {id: uid(), nome: 'Mariana Lima'};
+  const horasAtras = h => new Date(Date.now() - h * 3600e3).toISOString();
+  const mk = (cliente, endereco, itens, valor, pagamento, entregador, status, ago) => ({
+    id: uid(), cliente, telefone: '', endereco, itens, valor, pagamento, trocoPara: null,
+    entregador, status, criadoEm: horasAtras(ago + 0.5),
+    entregueEm: status === 'entregue' ? horasAtras(ago) : null, acertoId: null
+  });
+  return {
+    couriers: [c1, c2], acertos: [],
+    orders: [
+      mk('João Pereira', 'Rua das Flores, 120', 'Pizza calabresa G', 48.9, 'dinheiro', c1.id, 'entregue', 2),
+      mk('Ana Souza', 'Av. Central, 500', 'Combo hambúrguer', 62, 'pix', c2.id, 'entregue', 1.5),
+      mk('Pedro Alves', 'Rua A, 33', 'Sushi 30 peças', 95.5, 'dinheiro', c1.id, 'entregue', 1),
+      mk('Lúcia Gomes', 'Rua B, 8', 'Marmita fitness', 32, 'dinheiro', c2.id, 'rota', 0.4),
+      mk('Rafael Dias', 'Rua C, 91', 'Açaí 500ml', 27, 'cartao', null, 'pendente', 0.2),
+      mk('Bruno Ramos', 'Av. Norte, 14', 'Pizza margherita G', 54, 'dinheiro', c1.id, 'rota', 0.3)
+    ]
+  };
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.orders) && Array.isArray(d.couriers)) { d.acertos ||= []; return d; }
+  } catch (e) {}
+  return seed();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+let db = load();
+
+const courierById = id => db.couriers.find(c => c.id === id);
+const cashOwed = cid => db.orders.filter(o => o.entregador === cid && o.pagamento === 'dinheiro' && o.status === 'entregue' && !o.acertoId);
+const cashRoute = cid => db.orders.filter(o => o.entregador === cid && o.pagamento === 'dinheiro' && o.status === 'rota');
+const cashAberto = () => db.orders.filter(o => o.pagamento === 'dinheiro' && o.status === 'entregue' && !o.acertoId);
+
+/* ---------- ações ---------- */
+function mudarStatus(id, to) {
+  const o = db.orders.find(x => x.id === id);
+  if (!o) return;
+  if (to === 'rota' && !o.entregador) { alert('Escolha um entregador antes de sair para rota.'); return; }
+  o.status = to;
+  if (to === 'entregue') o.entregueEm = new Date().toISOString();
+  save(); render();
+}
+
+function acertar(cid) {
+  const c = courierById(cid);
+  const lista = cashOwed(cid);
+  if (!c || !lista.length) return;
+  const total = sum(lista, o => o.valor);
+  if (!confirm(`Confirmar recebimento de ${fmt(total)} de ${c.nome} (${lista.length} pedido(s))?`)) return;
+  const acerto = {id: uid(), entregadorId: cid, entregador: c.nome, valor: total, qtd: lista.length, data: new Date().toISOString()};
+  lista.forEach(o => o.acertoId = acerto.id);
+  db.acertos.unshift(acerto);
+  save(); render();
+}
+
+function removerEntregador(id) {
+  const c = courierById(id);
+  if (!c) return;
+  if (cashOwed(id).length) { alert(`${c.nome} ainda tem dinheiro a acertar. Faça o acerto antes de remover.`); return; }
+  if (!confirm(`Remover ${c.nome}? Pedidos em aberto ficam sem entregador.`)) return;
+  db.couriers = db.couriers.filter(x => x.id !== id);
+  db.orders.forEach(o => {
+    if (o.entregador === id && !o.acertoId) {
+      o.entregador = null;
+      if (o.status === 'rota') o.status = 'pendente';
+    }
+  });
+  save(); render();
+}
+
+/* ---------- renderização ---------- */
+function kpis(items) {
+  return `<div class="grid kpis">${items.map(([l, v, s, hot]) =>
+    `<div class="card kpi ${hot ? 'cashbox' : ''}"><div class="l">${l}</div><div class="v money">${v}</div><div class="s">${s}</div></div>`
+  ).join('')}</div>`;
+}
+
+function renderPainel() {
+  const total = db.orders.filter(o => o.status !== 'cancelado').length;
+  const rota = db.orders.filter(o => o.status === 'rota').length;
+  const pend = db.orders.filter(o => o.status === 'pendente').length;
+  const aAcertar = sum(cashAberto(), o => o.valor);
+  return kpis([
+    ['Pedidos', total, 'excluindo cancelados'],
+    ['Em rota', rota, 'saíram para entrega'],
+    ['Pendentes', pend, 'aguardando entregador'],
+    ['Dinheiro a acertar', fmt(aAcertar), 'com os motoboys', aAcertar > 0]
+  ]) + `
+    <h2 style="margin-top:22px">Acertos por entregador</h2>
+    <div class="grid cols" style="margin-top:0">
+      ${db.couriers.map(c => {
+        const owed = cashOwed(c.id), v = sum(owed, o => o.valor);
+        const pct = aAcertar ? Math.round(v / aAcertar * 100) : 0;
+        return `<div class="card cashbox">
+          <div class="muted">Entregador</div>
+          <div style="font-size:18px;font-weight:700;margin:2px 0 12px">${esc(c.nome)}</div>
+          <div class="row" style="border:0;padding:4px 0"><span class="muted">Dinheiro para entregar</span><span class="money" style="font-weight:700">${fmt(v)}</span></div>
+          <div class="bar"><span style="width:${pct}%"></span></div>
+          <div class="row"><span class="muted">Pedidos a acertar</span><span>${owed.length}</span></div>
+          <div class="row"><span class="muted">Dinheiro em rota (a coletar)</span><span class="money">${fmt(sum(cashRoute(c.id), o => o.valor))}</span></div>
+          <button class="btn" style="width:100%;margin-top:12px" data-act="settle" data-id="${c.id}" ${owed.length ? '' : 'disabled'}>Confirmar acerto</button>
+        </div>`;
+      }).join('') || '<div class="empty">Nenhum entregador cadastrado.</div>'}
+    </div>`;
+}
+
+function passa(o) {
+  switch (filtro) {
+    case 'pendentes': return o.status === 'pendente';
+    case 'rota': return o.status === 'rota';
+    case 'entregues': return o.status === 'entregue';
+    case 'acertar': return o.pagamento === 'dinheiro' && o.status === 'entregue' && !o.acertoId;
+    case 'cancelados': return o.status === 'cancelado';
+    default: return true;
+  }
+}
+
+function statusPill(o) {
+  const m = {pendente: ['pend', 'Pendente'], rota: ['rota', 'Em rota'], cancelado: ['bad', 'Cancelado']};
+  if (m[o.status]) return `<span class="pill ${m[o.status][0]}">${m[o.status][1]}</span>`;
+  if (o.pagamento === 'dinheiro') return o.acertoId
+    ? '<span class="pill ok">Entregue · acertado</span>'
+    : '<span class="pill cash">Entregue · acertar</span>';
+  return '<span class="pill ok">Entregue</span>';
+}
+
+function acoes(o) {
+  let b = '';
+  if (o.status === 'pendente') b += `<button class="btn sm" data-act="status" data-id="${o.id}" data-to="rota" ${o.entregador ? '' : 'disabled'}>Sair p/ rota</button>`;
+  if (o.status === 'rota') b += `<button class="btn sm" data-act="status" data-id="${o.id}" data-to="entregue">Entregue</button>`;
+  if (o.status === 'pendente' || o.status === 'rota') b += `<button class="btn sm ghost" data-act="status" data-id="${o.id}" data-to="cancelado">Cancelar</button>`;
+  b += `<button class="btn sm danger" data-act="del" data-id="${o.id}">Excluir</button>`;
+  return b;
+}
+
+function renderPedidos() {
+  const lista = db.orders.filter(passa).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
+  return `
+    <div class="filters">${Object.entries(FILTROS).map(([k, l]) =>
+      `<button class="chip ${filtro === k ? 'on' : ''}" data-act="filtro" data-f="${k}">${l}</button>`).join('')}</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Cliente</th><th>Itens</th><th>Valor</th><th>Pagamento</th><th>Entregador</th><th>Status</th><th>Ações</th></tr></thead>
+      <tbody>
+        ${lista.map(o => `<tr>
+          <td><div style="font-weight:600">${esc(o.cliente)}</div><div class="muted">${esc(o.endereco)}</div></td>
+          <td>${esc(o.itens)}</td>
+          <td class="money">${fmt(o.valor)}${o.pagamento === 'dinheiro' && o.trocoPara ? `<div class="muted">troco p/ ${fmt(o.trocoPara)}</div>` : ''}</td>
+          <td><span class="pill ${PAG_CLASS[o.pagamento]}">${PAG[o.pagamento]}</span></td>
+          <td><select data-change="entregador" data-id="${o.id}" ${o.acertoId ? 'disabled' : ''}>
+            <option value="">— sem entregador —</option>
+            ${db.couriers.map(c => `<option value="${c.id}" ${c.id === o.entregador ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}
+          </select></td>
+          <td>${statusPill(o)}<div class="muted" style="margin-top:4px">${hora(o.criadoEm)}</div></td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap">${acoes(o)}</div></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="empty">Nenhum pedido neste filtro.</td></tr>'}
+      </tbody>
+    </table></div>`;
+}
+
+function renderEntregadores() {
+  return `
+    <div class="card" style="max-width:520px;margin-bottom:16px">
+      <h2>Novo entregador</h2>
+      <form id="formCourier" style="display:flex;gap:10px">
+        <input name="nome" placeholder="Nome do motoboy" required>
+        <button class="btn" type="submit">Adicionar</button>
+      </form>
+    </div>
+    <div class="grid cols" style="margin-top:0">
+      ${db.couriers.map(c => {
+        const ativos = db.orders.filter(o => o.entregador === c.id && o.status === 'rota').length;
+        const owed = sum(cashOwed(c.id), o => o.valor);
+        return `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <div style="font-weight:700;font-size:16px">${esc(c.nome)}</div>
+              <div class="muted">${ativos} em rota · ${fmt(owed)} a acertar</div>
+            </div>
+            <button class="btn sm danger" data-act="rmCourier" data-id="${c.id}">Remover</button>
+          </div>
+        </div>`;
+      }).join('') || '<div class="empty">Nenhum entregador cadastrado.</div>'}
+    </div>`;
+}
+
+function renderCaixa() {
+  const total = sum(db.acertos, a => a.valor);
+  const aberto = sum(cashAberto(), o => o.valor);
+  return kpis([
+    ['Total recebido em acertos', fmt(total), `${db.acertos.length} acerto(s)`],
+    ['Dinheiro em aberto', fmt(aberto), 'ainda com os motoboys', aberto > 0]
+  ]) + `
+    <h2 style="margin-top:22px">Histórico de acertos</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Data</th><th>Entregador</th><th>Pedidos</th><th>Valor recebido</th></tr></thead>
+      <tbody>
+        ${db.acertos.map(a => `<tr>
+          <td>${hora(a.data)}</td><td>${esc(a.entregador)}</td><td>${a.qtd}</td>
+          <td class="money" style="color:var(--ok);font-weight:600">${fmt(a.valor)}</td>
+        </tr>`).join('') || '<tr><td colspan="4" class="empty">Nenhum acerto ainda.</td></tr>'}
+      </tbody>
+    </table></div>`;
+}
+
+function render() {
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  $('#badgePedidos').textContent = db.orders.filter(o => o.status !== 'entregue' && o.status !== 'cancelado').length;
+  $('#titulo').textContent = TITULOS[view][0];
+  $('#subtitulo').textContent = TITULOS[view][1];
+  $('#conteudo').innerHTML = {painel: renderPainel, pedidos: renderPedidos, entregadores: renderEntregadores, caixa: renderCaixa}[view]();
+}
+
+/* ---------- modal ---------- */
+function abrirModal() {
+  $('#formPedido').reset();
+  $('#selEntregador').innerHTML = '<option value="">— sem entregador —</option>' +
+    db.couriers.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  $('#modal').classList.add('open');
+}
+function fecharModal() { $('#modal').classList.remove('open'); }
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-view]');
+  if (nav) { view = nav.dataset.view; render(); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const {act, id, to, f} = b.dataset;
+  switch (act) {
+    case 'novo': abrirModal(); break;
+    case 'fechar': fecharModal(); break;
+    case 'filtro': filtro = f; render(); break;
+    case 'status': mudarStatus(id, to); break;
+    case 'del':
+      if (confirm('Excluir este pedido?')) { db.orders = db.orders.filter(o => o.id !== id); save(); render(); }
+      break;
+    case 'settle': acertar(id); break;
+    case 'rmCourier': removerEntregador(id); break;
+  }
+});
+
+document.addEventListener('change', e => {
+  const s = e.target.closest('[data-change="entregador"]');
+  if (!s) return;
+  const o = db.orders.find(x => x.id === s.dataset.id);
+  if (!o) return;
+  o.entregador = s.value || null;
+  if (!o.entregador && o.status === 'rota') o.status = 'pendente';
+  save(); render();
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.id === 'formCourier') {
+    e.preventDefault();
+    const nome = new FormData(e.target).get('nome').trim();
+    if (!nome) return;
+    db.couriers.push({id: uid(), nome});
+    save(); render();
+  }
+});
+
+$('#formPedido').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const pagamento = f.get('pagamento');
+  const valor = Number(f.get('valor'));
+  const troco = f.get('trocoPara') ? Number(f.get('trocoPara')) : null;
+  if (pagamento === 'dinheiro' && troco !== null && troco < valor) {
+    alert('O valor do troco não pode ser menor que o total do pedido.');
+    return;
+  }
+  db.orders.push({
+    id: uid(), cliente: f.get('cliente').trim(), telefone: f.get('telefone').trim(),
+    endereco: f.get('endereco').trim(), itens: f.get('itens').trim(), valor, pagamento,
+    trocoPara: pagamento === 'dinheiro' ? troco : null,
+    entregador: f.get('entregador') || null, status: 'pendente',
+    criadoEm: new Date().toISOString(), entregueEm: null, acertoId: null
+  });
+  save(); fecharModal(); render();
+});
+
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') fecharModal(); });
+
+render();
+</script>
+</body>
+</html>
