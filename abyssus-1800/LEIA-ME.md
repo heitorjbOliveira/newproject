@@ -7,11 +7,11 @@ Não instala driver e não precisa de administrador.
 ## Como usar
 
 1. Feche o Razer Synapse, se estiver aberto.
-2. Extraia a pasta e abra o `AbyssusControle.exe`.
+2. Extraia o zip (botão direito, **Extrair tudo**) e abra o `ABRIR.bat`.
 3. Escolha os ajustes e clique em **APLICAR**.
 
-Se não houver o `.exe`, ou se o Windows bloqueá-lo, dê dois cliques em
-`COMPILAR.bat`: ele gera o programa com o compilador que já vem no Windows.
+O `ABRIR.bat` monta o programa em `%LOCALAPPDATA%\AbyssusControle` com o compilador
+que já vem no Windows e o abre. Se algo falhar, ele mostra o motivo.
 
 Se o mouse não for encontrado, clique em **Diagnóstico** e envie o texto copiado.
 
